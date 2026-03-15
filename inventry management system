@@ -1,0 +1,163 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class InventoryManagementSystem {
+
+    static final String URL = "jdbc:mysql://localhost:3306/inventorydb";
+    static final String USER = "root";
+    static final String PASSWORD = "root";
+
+    static Scanner sc = new Scanner(System.in);
+
+    // Database connection
+    public static Connection getConnection() {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            return DriverManager.getConnection(URL, USER, PASSWORD);
+        } catch (Exception e) {
+            System.out.println("Database connection failed");
+            return null;
+        }
+    }
+
+    // Add Product
+    public static void addProduct() {
+        try {
+            Connection con = getConnection();
+
+            System.out.print("Enter product name: ");
+            String name = sc.next();
+
+            System.out.print("Enter quantity: ");
+            int quantity = sc.nextInt();
+
+            System.out.print("Enter price: ");
+            double price = sc.nextDouble();
+
+            String query = "INSERT INTO products(name,quantity,price) VALUES(?,?,?)";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ps.setString(1, name);
+            ps.setInt(2, quantity);
+            ps.setDouble(3, price);
+
+            ps.executeUpdate();
+            System.out.println("Product added successfully!");
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+    // View Products
+    public static void viewProducts() {
+        try {
+            Connection con = getConnection();
+
+            String query = "SELECT * FROM products";
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery(query);
+
+            System.out.println("\nID\tName\tQuantity\tPrice");
+
+            while (rs.next()) {
+                System.out.println(
+                        rs.getInt("id") + "\t" +
+                        rs.getString("name") + "\t" +
+                        rs.getInt("quantity") + "\t\t" +
+                        rs.getDouble("price"));
+            }
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+    // Update Product
+    public static void updateProduct() {
+        try {
+            Connection con = getConnection();
+
+            System.out.print("Enter product ID: ");
+            int id = sc.nextInt();
+
+            System.out.print("Enter new quantity: ");
+            int quantity = sc.nextInt();
+
+            String query = "UPDATE products SET quantity=? WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ps.setInt(1, quantity);
+            ps.setInt(2, id);
+
+            ps.executeUpdate();
+            System.out.println("Product updated successfully!");
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+    // Delete Product
+    public static void deleteProduct() {
+        try {
+            Connection con = getConnection();
+
+            System.out.print("Enter product ID: ");
+            int id = sc.nextInt();
+
+            String query = "DELETE FROM products WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ps.setInt(1, id);
+
+            ps.executeUpdate();
+            System.out.println("Product deleted successfully!");
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+    public static void main(String[] args) {
+
+        while (true) {
+
+            System.out.println("\n===== Inventory Management System =====");
+            System.out.println("1. Add Product");
+            System.out.println("2. View Products");
+            System.out.println("3. Update Product");
+            System.out.println("4. Delete Product");
+            System.out.println("5. Exit");
+
+            System.out.print("Enter your choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    addProduct();
+                    break;
+
+                case 2:
+                    viewProducts();
+                    break;
+
+                case 3:
+                    updateProduct();
+                    break;
+
+                case 4:
+                    deleteProduct();
+                    break;
+
+                case 5:
+                    System.out.println("Exiting...");
+                    System.exit(0);
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
